@@ -28,3 +28,36 @@ public class ZipcodeDAO {
 		}
 	}
 ```
+
+---
+
+maven 에서 연결
+
+```
+public class BoardDAO {
+	
+	private Connection conn;
+	
+	public BoardDAO() {
+		// TODO Auto-generated constructor stub
+		
+		String url = "jdbc:mariadb://localhost:3306/board";
+		String user = "root";
+		String password ="1234";
+		
+		try {
+			Class.forName("org.mariadb.jdbc.Driver");
+			this.conn = DriverManager.getConnection(url, user, password);
+			
+		
+		} catch (ClassNotFoundException e) {
+			// TODO Auto-generated catch block
+			System.out.println("에러1 " + e.getMessage());
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			System.out.println("에러1 " + e.getMessage());
+		}
+		
+		System.out.println("db연결 성공");
+	}
+```
