@@ -61,3 +61,41 @@ public class BoardDAO {
 		System.out.println("db연결 성공");
 	}
 ```
+
+---
+```
+	public ArrayList<String> boardList() {
+		
+		ArrayList<String>lists = new ArrayList();
+		
+		PreparedStatement pstmt = null;
+		ResultSet rs = null;
+		
+		
+		
+		try {
+			String sql = "select * from board1 limit 0,5";
+			pstmt = conn.prepareStatement(sql);
+			
+			rs = pstmt.executeQuery();
+			
+			while (rs.next()) {
+				String data = String.format("%s [%s] %s", 
+						rs.getString("seq"), rs.getString("writer"), rs.getString("subject"));
+				
+				lists.add(data);
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}finally {
+			if(rs!=null) try {rs.close();} catch(SQLException e) {}
+			if(pstmt!=null) try {pstmt.close();} catch(SQLException e) {}
+			if(conn!=null) try {conn.close();} catch(SQLException e) {}
+			
+		}
+		
+		return lists;
+		
+	}
+```
