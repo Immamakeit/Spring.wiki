@@ -43,7 +43,7 @@ public class BoardDAO {
 		
 		String url = "jdbc:mariadb://localhost:3306/board";
 		String user = "root";
-		String password ="1234";
+		String password ="123456";
 		
 		try {
 			Class.forName("org.mariadb.jdbc.Driver");
