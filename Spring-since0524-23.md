@@ -167,4 +167,91 @@ public class App {
 
 _0525_
 
+<span style="color: olive;">setter로 주입</span>
+
+_property로 TO의setter들 값을 이름으로 지정하고 밸류로 값 부여_
+
+```
+<bean name="to" class="com.exam.spring02.BoardTO">
+	<property name="seq" value="1"/>
+	<property name="subject" value="제목1"/>
+</bean>
+
+<bean name="undefined" class="com.exam.spring02.undefined" scope="prototype"></bean>
+
+</beans>
+
+```
+__App__
+```
+public class App2 {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+
+		
+
+		GenericXmlApplicationContext ctx = new GenericXmlApplicationContext("classpath:com/exam/spring02/context.xml");
+		
+		BoardTO to = (BoardTO)ctx.getBean("to");
+		System.out.println(to.getSeq());
+		System.out.println(to.getSubject());
+		
+		to.setSeq(2);
+		to.setSubject("제목2");
+		System.out.println(to.getSeq());
+		System.out.println(to.getSubject());
+		
+		ctx.close();
+	}
+
+}
+
+
+```
+__Setter를 건드리는 거임/BoardTO__
+```
+public class BoardTO {
+	
+	private int seq;
+
+	private String subject;
+
+	public int getSeq() {
+		return seq;
+	}
+
+	public void setSeq(int seq) {
+		System.out.println("setSeq호출");
+		this.seq = seq;
+	}
+
+	public String getSubject() {
+		return subject;
+	}
+
+	public void setSubject(String subject) {
+		System.out.println("setSubject호출");
+		this.subject = subject;
+	}
+
+}
+
+```
+_context_ 에서 to객체화 안시키고 클래스 안에다가 바로 to 가져다 쓰는 법
+
+```
+<bean name="writeAction2" class="com.exam.spring02.WriteAction" scope="prototype">
+	<constructor-arg>
+		<bean class="com.exam.spring02.BoardTO" scope="prototype">
+			<property name="seq" value="2"/>
+			<property name="subject" value="제목2"/>
+		</bean>
+	</constructor-arg>
+</bean>
+
+```
+
+
+
 
