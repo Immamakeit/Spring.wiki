@@ -99,3 +99,15 @@ public class BoardDAO {
 		
 	}
 ```
+
+---
+mariadb dependecy 3.14
+_dependecies안쪽으로 삽입_
+```
+<!-- https://mvnrepository.com/artifact/org.mariadb.jdbc/mariadb-java-client -->
+<dependency>
+<groupId>org.mariadb.jdbc</groupId>
+<artifactId>mariadb-java-client</artifactId>
+<version>3.1.4</version>
+</dependency>
+```
