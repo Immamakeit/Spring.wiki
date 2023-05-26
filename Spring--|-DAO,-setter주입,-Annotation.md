@@ -920,3 +920,136 @@ public class App {
 
 }
 ```
+
+---
+
+__0526__
+
+**lifecycle** = 객체의 관리 흐름
+
+_Interface_ 알아두어야 하는 것들
+_노션에 있음_
+[lifecycle검색]: https://www.notion.so/e8d4a4c3978142ca8f2ccb286e0e9c66
+
+_Annotation_
+_BeanConfig_ import시키기
+
+**HelloBean1,2**
+```
+package com.exam.spring01.model;
+
+public class HelloBean1 {
+	
+	
+	public void sayHello(String name) {
+		System.out.println( name + "님 안녕하세요");
+	}
+}
+
+package com.exam.spring01.model;
+
+public class HelloBean2 {
+
+	
+	public void sayHello(String name) {
+		System.out.println("Hello " + name);
+	}
+}
+
+
+```
+
+**BeanConfig 1,2**
+```
+package com.exam.spring01.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.exam.spring01.model.HelloBean1;
+
+@Configuration
+public class BeanConfig1 {
+	
+	@Bean
+	public HelloBean1 helloBean1() {
+		return new HelloBean1();
+	}
+	
+
+}
+
+
+package com.exam.spring01.config;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+import com.exam.spring01.model.HelloBean2;
+
+@Configuration
+public class BeanConfig2 {
+	
+	@Bean
+	public HelloBean2 helloBean2() {
+		return new HelloBean2();
+	}
+
+}
+
+
+```
+
+**BeanConfig import용**
+```
+package com.exam.spring01.config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Import;
+
+@Configuration
+@Import( {BeanConfig1.class, BeanConfig2.class } )
+public class BeanConfig {
+
+	
+}
+
+```
+
+**App** importing
+```
+package com.exam.spring01;
+
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+import com.exam.spring01.config.BeanConfig;
+import com.exam.spring01.config.BeanConfig1;
+import com.exam.spring01.config.BeanConfig2;
+import com.exam.spring01.model.HelloBean1;
+import com.exam.spring01.model.HelloBean2;
+
+public class App {
+
+	public static void main(String[] args) {
+		// TODO Auto-generated method stub
+		
+		AnnotationConfigApplicationContext ctx
+		= new AnnotationConfigApplicationContext(BeanConfig.class);
+		
+		HelloBean1 helloBean1 = (HelloBean1)ctx.getBean("helloBean1");
+		helloBean1.sayHello("왕");
+		
+		HelloBean2 helloBean2 = (HelloBean2)ctx.getBean("helloBean2");
+		helloBean2.sayHello("이름");
+		
+		
+		ctx.close();
+
+	}
+
+}
+
+```
+_여기까지가 DI 의존성 주입._
+---
+
