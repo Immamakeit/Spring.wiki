@@ -145,7 +145,7 @@ _3. Server켜서 Tomcat9.0 경로설정, Properties ->Web 에서 다 iso-utf-8�
 ```
 
 
-*web.xml* servlet dispather에 관한 사항
+*web.xml* | "servlet dispather에 관한 사항"
 ===
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -190,7 +190,7 @@ _3. Server켜서 Tomcat9.0 경로설정, Properties ->Web 에서 다 iso-utf-8�
 </web-app>
 ```
 
-__servlet-context.xml__      *!BeanConfiguration담당!*
+__servlet-context.xml__  | *"BeanConfiguration담당"*
 ===
 ```xml
 <?xml version="1.0" encoding= "UTF-8"?>
