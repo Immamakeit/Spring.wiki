@@ -230,7 +230,7 @@ __Servlet-context.xml__  |*"!BeanConfiguration담당!"*
 </beans>
 ```
 
-_jsp File들__만들고_
+_jsp File들 만들고_
 
 index.jsp 
 에서 실행해서 링크타고 들어감
