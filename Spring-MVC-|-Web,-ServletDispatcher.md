@@ -363,8 +363,18 @@ public class FormOk implements Controller {
 	public ModelAndView handleRequest(HttpServletRequest request, HttpServletResponse response) throws Exception {
 		// TODO Auto-generated method stub
 		
-		System.out.println("formok호출");
-		return new ModelAndView("/form_ok");
+		System.out.println("formok호출 : " + request.getParameter("data"));
+		
+		//전통방식 //기존 모델2
+		//request.setAttribute("data", request.getParameter("data"));
+		
+		//Spring 방식
+		ModelAndView modelAndView = new ModelAndView();
+		
+		modelAndView.setViewName("form_ok");
+		modelAndView.addObject("data", request.getParameter("data"));
+		
+		return modelAndView;
 	}
 
 }
