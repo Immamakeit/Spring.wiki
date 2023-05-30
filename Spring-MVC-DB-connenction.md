@@ -1409,3 +1409,196 @@ board_write1_ok.jsp
 %>
 
 ```
+---
+
+Spring MVC Annotaion (POJO)
+===
+
+1. config 패키지 생성
+2. ConfigController1생성
+3. 기본구조 [notion]: https://www.notion.so/MVC-60e3126a94d848018c7a382a37872cd5
+
+ConfigController1
+===
+```java
+package config;
+
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+public class ConfigController1 {
+	
+	@RequestMapping("/list1.do")
+	public String handleRequest1() {
+		System.out.println("handleRequest1() 호출");
+		
+		return "listview1";
+	}
+}
+```
++ ModelAndView에 리턴담아보내기(데이터 보낼 때)
+```java
+	@RequestMapping("/list3.do")
+	public ModelAndView handleRequest3() {
+		System.out.println("handleRequest1() 호출");
+		
+		ModelAndView modelAndView = new ModelAndView();
+		
+		modelAndView.setViewName("listview3");
+		
+		
+		return modelAndView;
+	}
+
+```
+**servlet context에 등록**
+
+servlet-context
+===
+```xml
+<?xml version="1.0" encoding= "UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd">
+	
+
+	<!--  가상 경로  -->
+
+<!--   <bean name="/board_list1.daum" class="model2.listAction" />-->
+
+	<bean class="config.ConfigController1" />
+
+	<bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+		<property name="prefix" value="/WEB-INF/views/"/>
+		<property name="suffix" value=".jsp"/>
+	</bean>
+	
+</beans>
+```
+index.jsp
+===
+```html
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+	<a href="list1.do">list1.do</a>
+		
+</body>
+</html>
+
+```
+ConfigController들 자동등록
+===
+_xml바꾸기_ namespace context정의
+_config라는 패키지 안을 서치하게 만듬._
+```xml
+<?xml version="1.0" encoding= "UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:context="http://www.springframework.org/schema/context"
+	xsi:schemaLocation=
+	"http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans-4.3.xsd
+	http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context-4.3.xsd"
+	>
+<!--  
+	<bean class="config.ConfigController1" />
+	<bean class="config.ConfigController2" />
+-->
+	<context:component-scan base-package="config"/>
+	
+	<bean class="org.springframework.web.servlet.view.InternalResourceViewResolver">
+		<property name="prefix" value="/WEB-INF/views/"/>
+		<property name="suffix" value=".jsp"/>
+	</bean>
+	
+</beans>
+
+```
+가상경로 ConfigController
+===
+__controller__임
+```java
+package config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+public class ConfigController3 {
+    
+    @RequestMapping("/board/list1.do")
+    public String handleRequest1() {
+        return "listview1";
+    }
+    
+    @RequestMapping("/board/list2.do")
+    public String handleRequest2() {
+        return "listview2";
+    }
+}
+```
++위의 응용(가상경로 미리 선언 후 사용)
+```java
+package config;
+
+import org.springframework.context.annotation.Configuration;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Controller
+@RequestMapping("/board")
+public class ConfigController3 {
+    
+    @RequestMapping("/list1.do")
+    public String handleRequest1() {
+        return "listview1";
+    }
+    
+    @RequestMapping("/list2.do")
+    public String handleRequest2() {
+        return "listview2";
+    }
+}
+
+
+```
+
+
+index.jsp
+===
+```html
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+	<a href="list1.do">list1.do</a>	<br><br>
+
+	<a href="list2.do">list2.do</a>	<br><br>
+	<a href="list3.do">list3.do</a>	<br><br>
+	<a href="list4.do">list4.do</a>	<br><br>
+	
+		<a href="board/list1.do">list11.do</a>	<br><br>
+			<a href="board/list2.do">list22.do</a>	<br><br>
+		
+	
+
+</body>
+</html>
+
+```
+
