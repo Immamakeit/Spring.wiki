@@ -1,7 +1,3 @@
-Spring JDBC
-===
-
-
 depandcies추가 사항 = mariadb,spring jdbc
 
 ---
