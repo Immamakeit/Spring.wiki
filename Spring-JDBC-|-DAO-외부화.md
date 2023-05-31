@@ -241,3 +241,132 @@ _model1도 스캔목록에 추가_
 </beans>
 
 ```
+시간출력
+===
+
+exampledao
+===
+```java
+package model1;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class ExampleDAO {
+	
+	@Autowired
+	private DataSource dataSource;
+	
+	public ExampleDAO() {
+		// TODO Auto-generated constructor stub
+		
+		System.out.println( "\n" +"ExampleDAO 호출  " );
+	}
+	
+	public String selectNow() {
+		
+		Connection conn = null;
+		ResultSet rs = null;
+		PreparedStatement pstmt = null;
+		String now = null;
+		
+		try {
+			conn = dataSource.getConnection();
+			
+			String sql = "select now() as now";
+			
+			pstmt = conn.prepareStatement(sql);
+			rs = pstmt.executeQuery();
+			
+			while(rs.next()) {
+				now = rs.getString("now");
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} finally {
+			if(rs!=null) try {rs.close();} catch(SQLException e) {} 
+			if(pstmt!=null) try {pstmt.close();} catch(SQLException e) {} 
+			if(conn!=null) try {conn.close();} catch(SQLException e) {} 
+		}
+		
+		
+		
+		return now;
+	}
+	
+
+}
+
+```
+ConfigController
+===
+```java
+package controller;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.ModelAndView;
+
+import model1.ExampleDAO;
+
+@Controller
+public class ConfigController {
+	
+	@Autowired
+	private ExampleDAO dao;
+	
+	@RequestMapping("/write1.do")
+	public ModelAndView writeAction() {
+		
+		String now = dao.selectNow();
+		
+		ModelAndView modelAndView = new ModelAndView();
+		modelAndView.setViewName("writeview1");
+		modelAndView.addObject("now", now);
+
+	
+		return modelAndView;
+	}
+	
+	
+}
+
+```
+writeview
+===
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+writeview1 <br><hr><br>
+
+현재시간 : <%= request.getAttribute("now")%>
+</body>
+</html>
+```
