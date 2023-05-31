@@ -370,3 +370,240 @@ writeview1 <br><hr><br>
 </body>
 </html>
 ```
+---
+
+
+
+응용(Zipcode)
+===
+_web.xml, pom.xml, servlet-context, root-context는 그대로라는 가정._
+
+index.jsp
+===
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+	<a href="zipcode.do">Zipcode검색</a><br><br>
+
+
+</body>
+</html>
+```
+
+zipcode.jsp
+===
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+<form action="zipcode_ok.do">
+동이름 : <input type="text" name="dong">
+<input type="submit" value="검색">
+</form>
+
+</body>
+</html>
+```
+
+zipcode_ok.jsp
+===
+```jsp
+<%@page import="model1.zipcodeTO"%>
+<%@page import="java.util.ArrayList"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+    
+    <%
+		StringBuilder sb = new StringBuilder();
+		
+   		ArrayList<zipcodeTO> lists = (ArrayList<zipcodeTO>) request.getAttribute("lists");
+
+	
+		sb.append("<table border='1'>");
+		
+		for( zipcodeTO to : lists){
+		sb.append("<tr>");
+		sb.append("<td>" + to.getZipcode() + "</td>");
+		sb.append("<td>" + to.getSido() + "</td>");
+		sb.append("<td>" + to.getGugun() + "</td>");
+		sb.append("<td>" + to.getDong() + "</td>");
+		sb.append("<td>" + to.getRi() + "</td>");
+		sb.append("<td>" + to.getBunji() + "</td>");
+		sb.append("</tr>");
+		
+		}
+		sb.append("</table>");
+    %>
+    
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+	<%=sb %>
+
+</body>
+</html>
+```
+ConfigController
+===
+```java
+package controller;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.ModelAndView;
+
+import model1.ExampleDAO;
+import model1.zipcodeDAO;
+import model1.zipcodeTO;
+
+@Controller
+public class ConfigController {
+	
+	@Autowired
+	private zipcodeDAO dao;
+	
+	
+	@RequestMapping("/zipcode.do")
+	public ModelAndView zipcode(HttpServletRequest request) {
+
+		String strDong = request.getParameter("dong");
+		
+		System.out.println( "\n"+strDong + "\n");
+		ModelAndView modelAndView = new ModelAndView();
+		modelAndView.setViewName("zipcode");
+		modelAndView.addObject("strDong", strDong);
+
+	
+		return modelAndView;
+	}
+	
+	@RequestMapping("/zipcode_ok.do")
+	public ModelAndView zipcode_ok(HttpServletRequest request) {
+		
+		String strDong = request.getParameter("dong");
+		
+		ArrayList<zipcodeTO> lists = dao.zipcodeSearch(strDong);
+		
+		ModelAndView modelAndView = new ModelAndView();
+		
+		//System.out.println( \n"+ lists.size() + "\n");
+		System.out.println( "\n"+ strDong + "\n");
+		
+		modelAndView.setViewName("zipcode_ok");
+		modelAndView.addObject("lists", lists);
+
+	
+		return modelAndView;
+	}
+	
+	
+}
+
+```
+zipcodeDAO
+===
+```
+package model1;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.ArrayList;
+
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class zipcodeDAO {
+	
+	@Autowired
+	private DataSource dataSource;
+	
+	public zipcodeDAO() {
+		// TODO Auto-generated constructor stub
+		
+		System.out.println( "\n" +"zipcodeDAO() 호출  " );
+	}
+	
+	public ArrayList<zipcodeTO> zipcodeSearch(String strDong){
+		
+		ArrayList<zipcodeTO> lists = new ArrayList<>();
+		
+		Connection conn = null;
+		ResultSet rs = null;
+		PreparedStatement pstmt = null;
+		
+		try {
+			conn = dataSource.getConnection();
+			
+			String sql = "select zipcode,sido,gugun,dong,ri,bunji from zipcode where dong like ?";
+
+			pstmt = conn.prepareStatement(sql);
+			pstmt.setString(1, "%" + strDong + "%");
+			
+			rs = pstmt.executeQuery();
+			
+			while(rs.next()) {
+				
+				zipcodeTO to = new zipcodeTO();
+				
+				to.setZipcode(rs.getString("zipcode"));
+				to.setSido(rs.getString("sido"));
+				to.setGugun(rs.getString("gugun"));
+				to.setDong(rs.getString("dong"));
+				to.setRi(rs.getString("ri"));
+				to.setBunji(rs.getString("bunji"));
+				
+				lists.add(to);
+			}
+		} catch (SQLException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} finally {
+			if(rs!=null) try {rs.close();} catch(SQLException e) {} 
+			if(pstmt!=null) try {pstmt.close();} catch(SQLException e) {} 
+			if(conn!=null) try {conn.close();} catch(SQLException e) {} 
+		}
+		
+		
+		return lists;
+	}
+
+}
+
+
+```
+
