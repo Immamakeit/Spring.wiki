@@ -8,7 +8,7 @@ depandcies추가 사항 = mariadb,spring jdbc
 
 pom.xml
 ===
-_얘네 밑에 추가_
+_얘네를 밑에 추가_
 ```
 <!-- https://mvnrepository.com/artifact/org.mariadb.jdbc/mariadb-java-client -->
 	<dependency>
