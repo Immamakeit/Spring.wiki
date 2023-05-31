@@ -330,3 +330,84 @@ _rowMapper 익명함수,  mapRow 오버라이드로 가져오기_
 					}
 				});
 ```
+
+_화살표 함수로 변환_
+```java
+		DeptTO result = jdbcTemplate.queryForObject(
+			    "select * from dept where deptno=?",
+			    new Object[] {"30"},
+			    (ResultSet rs, int rowNum) -> {
+			        DeptTO to = new DeptTO();
+			        to.setDeptno(rs.getString("deptno"));
+			        to.setDname(rs.getString("dname"));
+			        to.setLoc(rs.getString("loc"));
+			        return to;
+			    }
+			);
+
+            	
+		System.out.println(result.getDeptno()); 
+		System.out.println(result.getDname()); 
+		System.out.println(result.getLoc()); 
+```
+
+_List에 담아서 쓰기_
+```java
+
+			java.util.List<empTO> lists = jdbcTemplate.query(
+				"select * from emp where deptno=? and job=?",
+				new BeanPropertyRowMapper<empTO>(empTO.class),
+				"30", "salesman" );
+		
+		for(empTO to : lists) {
+			
+			System.out.println(to.getEname()); 
+			System.out.println(to.getEmpno()); 
+		
+
+		}
+```
+%
+고치셈
+```
+	
+		java.util.List<empTO> lists = jdbcTemplate.query(
+				"select * from emp where ename like",
+				new BeanPropertyRowMapper<empTO>(empTO.class),
+				"%s" );
+		
+		for(empTO to : lists) {
+			
+			System.out.println(to.getEname()); 
+			System.out.println(to.getEmpno()); 
+		
+
+		}
+```
+update구문
+===
+```java
+	@RequestMapping("/view4.do")
+	public ModelAndView view4(HttpServletRequest request) {
+		
+		ModelAndView modelAndView = new ModelAndView();
+		modelAndView.setViewName("view4");
+		
+		int result = jdbcTemplate.update(
+				"insert into dept values (50, 'consulting', 'seoul')"
+				);
+
+
+		return modelAndView;
+	}
+```
+
+**preparestatment버전**
+
+```java
+		int result = jdbcTemplate.update(
+				"insert into dept values (?, ?, ?)",
+				"12", "연구부", "서울"
+				);
+				
+```
