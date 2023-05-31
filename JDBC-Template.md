@@ -411,3 +411,144 @@ update구문
 				);
 				
 ```
+
+---
+jdbcTemplate 응용
+===
+
+ZipcodeDAO
+===
+```java
+package model1;
+
+import java.util.List;
+
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class ZipcodeDAO {
+	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+	
+	
+	public List<ZipcodeTO> searchZipcode(String strDong){
+		
+		List<ZipcodeTO> lists = jdbcTemplate.query(
+	            "SELECT zipcode, sido, gugun, dong, ri, bunji FROM zipcode WHERE dong LIKE ?",
+	            new BeanPropertyRowMapper<>(ZipcodeTO.class),
+	            "%" + strDong + "%"
+	        );
+		
+		return lists;
+	}
+
+}
+
+```
+ConfigController
+===
+```
+package controller;
+
+import java.util.List;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.sql.DataSource;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.jdbc.core.BeanPropertyRowMapper;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Controller;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.servlet.ModelAndView;
+
+import model1.ZipcodeDAO;
+import model1.ZipcodeTO;
+
+@Controller
+public class ConfigController {
+
+	@Autowired
+	private ZipcodeDAO dao;
+	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+	
+		@RequestMapping("/zipcode.do")
+		public ModelAndView zipcode(HttpServletRequest request) {
+		
+			String strDong = request.getParameter("dong");
+			
+			System.out.println(strDong +"\n");
+			
+			ModelAndView mav = new ModelAndView();
+			mav.setViewName("zipcode");
+		
+		
+			return mav;		
+		}
+		
+		@RequestMapping("/zipcode_ok.do")
+		public ModelAndView zipcode_ok(HttpServletRequest request) {
+			
+			String strDong = request.getParameter("dong");
+			ModelAndView mav = new ModelAndView();
+			mav.setViewName("zipcode_ok");
+			
+		    List<ZipcodeTO> lists = dao.searchZipcode(strDong);
+		    
+			mav.addObject("lists",lists);
+		
+			return mav;		
+		}
+}
+
+```
+zipcode_ok.jsp
+===
+```jsp
+<%@page import="model1.ZipcodeTO"%>
+<%@page import="java.util.List"%>
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+    
+    <%
+    	List<ZipcodeTO> lists = (List<ZipcodeTO>)request.getAttribute("lists");
+    
+    	StringBuilder sb = new StringBuilder();
+    	
+    	sb.append("<table border='1'>");
+    	
+    	for( ZipcodeTO to : lists){
+    	sb.append("<tr>");
+    	sb.append("<td>" + to.getZipcode()+ "<td>");
+    	sb.append("<td>" + to.getSido()+ "<td>");
+    	sb.append("<td>" + to.getGugun()+ "<td>");
+    	sb.append("<td>" + to.getDong() + "<td>");
+    	sb.append("<td>" + to.getRi()+ "<td>");
+    	sb.append("<td>" + to.getBunji()+ "<td>");
+    	sb.append("</tr>");
+    	}
+    	
+    	sb.append("</table>");
+    %>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+<%=sb %>
+
+
+</body>
+</html>
+```
