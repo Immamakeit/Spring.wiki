@@ -552,3 +552,188 @@ zipcode_ok.jsp
 </body>
 </html>
 ```
+
+---
+
+jdbcTemplate 응용2
+===
+
+**zipcodeUpdate**
+---
+
+
+ZipcodeDAO
+===
+```java
+package model1;
+
+@Repository
+public class ZipcodeDAO {
+	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+		public int updateZipcode(ZipcodeTO to) {
+		int flag= 1;
+		
+		int result = jdbcTemplate.update(
+				"INSERT INTO zipcode (zipcode, sido, gugun, dong, ri, bunji, seq ) VALUES (?, ?, ?, ?, ?, ?, 0 )",
+				to.getZipcode(), to.getSido(), to.getGugun(), to.getDong(), to.getRi(), to.getBunji()
+				);
+		System.out.println(to.getSido() +"\n");
+		
+		if(result == 1) {
+			flag=0;
+		}else if (result == 0) {
+			flag=1;
+			System.out.println("    dao에서 실패  " );
+		}
+		
+		return flag;
+	}
+}
+```
+
+ConfigController
+===
+```java
+package controller;
+
+@Controller
+public class ConfigController {
+
+	@Autowired
+	private ZipcodeDAO dao;
+	
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+	
+
+	@RequestMapping("/zipcode_update1.do")
+		public ModelAndView zipcode_update1(HttpServletRequest request) {
+			
+			ZipcodeTO to = new ZipcodeTO();
+					
+			//int flagValue = dao.updateZipcode(to);
+			
+			ModelAndView mav = new ModelAndView();
+			
+			mav.setViewName("zipcode_update1");
+			//mav.addObject("flagValue",flagValue);
+			
+			
+			
+			return mav;		
+		}
+		
+		@RequestMapping("/zipcode_update2.do")
+		public ModelAndView zipcode_update2(HttpServletRequest request) {
+			
+			ZipcodeTO to = new ZipcodeTO();
+			
+			
+			to.setZipcode(request.getParameter("zipcode"));
+			to.setSido(request.getParameter("sido"));
+			to.setGugun(request.getParameter("gugun"));
+			to.setDong(request.getParameter("dong"));
+			to.setRi(request.getParameter("ri"));
+			to.setBunji(request.getParameter("bunji"));
+
+			System.out.println(to.getSido() +"\n");
+			
+			int flag = dao.updateZipcode(to);
+			
+			ModelAndView mav = new ModelAndView();
+			
+			mav.setViewName("zipcode_update2");
+			mav.addObject("flag", flag);
+		
+		
+			return mav;		
+		}
+```
+zipcodeupdate1.jsp
+===
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+    
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+
+<script type="text/javascript">
+    window.onload = function() {
+        document.getElementById("submitBtn").onclick = function() {
+            validateForm();
+        };
+    };
+
+    function validateForm() {
+        var zipcode = document.getElementById("zipcode").value;
+        var sido = document.getElementById("sido").value;
+
+        if (zipcode === "" || sido === "") {
+            alert("우편번호와 시도는 필수 입력 사항입니다.");
+            return false;
+        }
+
+        if (sido.length > 2) {
+            alert("시도는 2글자 이내로 입력하세요.");
+            return false;
+        }
+
+        document.getElementById("myForm").submit(); 
+
+        return true;
+    }
+</script>
+</head>
+<body>
+	<form action="zipcode_update2.do" id="myForm" method="post">	
+		우편번호 -> <input type="text" name="zipcode" id="zipcode"/> <br>
+		시도 -> <input type="text" name="sido" id="sido"/> <br>
+		구군 -> <input type="text" name="gugun" id="gugun"/> <br>
+		동 -> <input type="text" name="dong" id="dong"/> <br>
+		리 -> <input type="text" name="ri" id="ri"/> <br>
+		번지 -> <input type="text" name="bunji" id="bunji"/> <br>
+	<input type="button" value="입력"  id="submitBtn">
+	</form>
+
+<br> <hr> <br>
+
+
+</body>
+</html>
+```
+
+zipcode_update2
+===
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+    
+    <%
+    	int flag = (Integer)request.getAttribute("flag");
+    	System.out.println(flag);
+
+    %>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+   <% if (flag == 0) { %>
+        <p>성공</p>
+    <% } %>
+
+
+</body>
+</html>
+```
