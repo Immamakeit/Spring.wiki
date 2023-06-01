@@ -6,8 +6,9 @@ _설정 변경mybatis_
 
 **Mybatis maven depandancy**
 
-[마이바티스 검색](https://mvnrepository.com/search?q=mybatis)
+[마이바티스 depandancy](https://mvnrepository.com/search?q=mybatis)
 
+__mybatis는 최신버전으로 해도 무관, mybatis spring은 2.0.7정도가 안정성이 높음__
 
 1. _가져올때 인터넷 개판이면 실패할때도 있음_
 2. _깨진 디펜던시는 지우고 새로고침한 상태로 이클립스 종료_
