@@ -5,7 +5,8 @@ fileupload
 
 COS dependancy 가져오기
 ===
-_servlets.com _
+_servlets.com 이라고 되어있는거_
+
 pom.xml에 추가
 ```xml
 		<!-- https://mvnrepository.com/artifact/servlets.com/cos -->
