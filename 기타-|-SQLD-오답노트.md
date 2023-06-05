@@ -114,4 +114,84 @@ SQL d 오답노트
 	특허 출원자를 보면 다중값을 가지고 있는 다중값 속성이다. 다중값 속성은 별도의 릴레이션으로 도출되어야 하는데 하나의 칼럼에 삽입했다.
 ```
 
+
+Emp 테이블의 이름을 New_Emp테이블로
+변경하는 sql문?
+===
+```
+ alter table Emp rename to New_Emp
+```
+
+Emp 테이블에 age칼럼을 추가하시오 (age 칼럼은 숫자형 2자리이고, 기본값은 1이다.)
+===
+```
+ alter table Emp add (age number(2) default 1)
+```
+
+insert문의 성능을 향상시키기 위해서 butter cache기록을 생략하는 옵션
+===
+```
+	Nologging
+```
+
+테이블 공간 초기화, emp 테이블 구조는 삭제하지 않고 데이터를 삭제하는 sql
+===
+```
+ truncate table emp;
+```
+
+문자열 결합에 사용되는 것?
+===
+```
+	concat
+	
+	or
+
+	 ||
+```
+
+다음 sql문의 실행 결과
+===
+**select coalesce(null,'2','1') from dual**
+
+->
+```
+	2
+	coalesce ->  null 이 아닌 첫번째 값.
+ 
+```
+
+
+다음 sql문의 실행 결과
+===
+**select ceil(10, 9) from dual**
+
+->
+```
+	11
+
+	ceil함수는 숫자보다 크거나 같은 최소의 정수를 돌려준다.
+```
+
+emp 테이블에서 dept테이블의 기본키 deptno칼럼을 참조하는 외래키 fk_dept를 추가하고자 한다. 적절한 alter문 
+===
+```
+ alter table emp
+ add constraint fk_dept foreign key(deptno) 
+ references dept(deptno);
+```
+
+다음 sql구문을 'limbest', '기술사'로 나오게 수정하시오.(서브쿼리 문제)
+===
+_select 'limbest', from dual 
+union all
+select ','기술사' from dual;_
+
+```
+select max(A), max(B) from 
+(select 'limbest' A, '' B from dual 
+union all
+select ''A, '기술사' B from dual;)
+```
+
 ---
