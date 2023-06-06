@@ -194,4 +194,161 @@ union all
 select ''A, '기술사' B from dual;)
 ```
 
+그룹 함수 중에서 각 그룹에 대해서 sub-total을 만들어주는 것?
+===
+```
+	rollup
+```
+
+lead(sal) -> sal1번에 있는 것은 sal 칼럼의 다음 행을 보여주고 있는 것이다.
+===
+```
+ select ename, sal,
+ lead over ( order by ename) as sal1
+ from emp;
+```
+
+job은 salesman으로 조회 (connect by)
+===
+```
+ select  level. empno, ename, mgr
+ from emp
+ start with job = 'SALAESMAN'
+ connect by prior  empno = mgr; 
+```
+
+rollup query작성
+===
+```
+ select b.dname. a.job sum(a.sal) sal,
+ from emp a, dept b
+ where a.deptno = b.deptno
+ GROUP BY ROLLUP (b.dname, a.job);
+```
+
+파티션 인덱스 구분
+===
+|구분| 주요 내용|
+|----|----|
+|Global Index| 여러개의 파티션에서 하나의 인덱스를 사용함|
+|Local Index| 해당 파티션 별로 각자의 인덱스를 사용한다|
+|Prefixed Index| 파티션 키와 인덱스 키가 동일함|
+|Non prefixed Index| 파티션 인덱스 키가 다름|
+
+
+From절에 기술한 테이블 순서대로 조인을 하는 힌트(Oracle)은 무엇인지?
+===
+```
+	ORDERED
+```
+
+설명에 해당하는 테이블 생성
+===
+```
+ 테이블 이름은 limbest, 컬럼은 id, name, age, id는 기본키,
+ name은 null값을 허용하지 않음, age는 정수형 숫자 3자리로 기본값은 1이다 id최대 칼럼길이는 10, name은 20, 단 id는 고정길이이다.
+```
+
+->
+
+```
+ create table limbest (
+	id char(10) primary key,
+	name varchar(20) not null,
+	age number(3) default 1
+ );
+```
+
+다음의 가족 테이블을 생성하는 DDL문
+===
+```
+ 사원(사번,이름,나이)
+ 가족(이름,나이, 부양사번)
+ 가족 테이블의 부양사번은 사원 테이블의 사번을 참조하는
+ 외래키(Foreign Key) 이다.
+```
+
+->
+
+```
+ create table 가족 (
+	이름 varchar2(20),
+	부양사번 varchar2(20),
+	나이 number(2) default 1,
+	constraint family_pk primary key(이름, 나이),
+	constraint family_fk foreign key(부양사번) 
+	references 사원(사번)
+ );
+```
+
+MGR 컬럼에 대해서 인덱스를 생성하는 쿼리
+===
+```
+ create index idx MGR on emp(mgr);
+
+```
+
+Truncate table에 대한 설명
+===
+```
+ where 절 지정 불가
+ truncate table은 rollback 될 수 없다.
+ 자동으로 commit 된다.
+ 외래키 무결성을 확인하지 않고, 실행된다.
+```
+
+emp테이블에서 mgr컬럼값이 null이면 "9999"로 출력되는 
+select문
+===
+```
+ select nvl(mgr, 9999) from emp;
+```
+
+다음의 날짜 데이터를 문자로 바꾸고 문자에서 연도만 출력하는
+SQL구문
+===
+_select sysdate from dual;_
+```
+ -> select to_char( sysdate , yyyy );
+```
+
+다음의 sql문을 ANSI/ISO 표준 sql문으로 변경하시오 (inner join)
+===
+_select * from emp, dept where emp.dpetno = dept.deptno_
+```
+  -> select * from emp inner join dept on emp.deptno = dept.deptno
+
+```
+
+emp 테이블과 dept테이블을 조인했다. 두 개의 테이블에 있는 모든 칼럼을 출력한다. join은 deptno컬럼을 사용한다. 두 개의 테이브 교집합을 조회되게 하고 dept테이블에만 있는 행도 나오게 해야 한다. ISO 표준 select문을 작성하라 (from 절의 테이블 순서는 emp, dept 순이다.)
+===
+```
+ 
+ select * from emp right outher join dept
+ on emp.deptno = dept.deptno;
+
+```
+**dept 테이블(순서상 두번째임) 에만 있는 테이블도 조회되게 하려면 오른쪽을 끌어와야 하므로 right outer join을 사용한다.**
+
+select round(10.51234, 1)의 실행결과
+===
+```
+	뒤에 인수가 없으면 정수 부분을 반올림 하면 되지만
+	1이 있으므로 소수의 두번째부터 반올림 해서
+	
+	=> 10.5
+```
+
+connect by에 대한 설명
+===
+```
+ 1. connect_by_isleaf는 전개과정에서 leaf데이터이면 1을, 아니면 0을 가진다
+
+ 2. connect_by_iscycle은 root까지의 경로에 존재하는 데이터를 의미한다.
+
+ 3. connect_by_root 는 root노드의 정보를 표시함.
+
+ 4. sys_connect_by_path는 하위레벨의 칼럼까지 모두 표시함.
+```
+
 ---
