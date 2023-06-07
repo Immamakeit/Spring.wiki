@@ -1,6 +1,3 @@
-0607
-===
-
 + (maven (xml, eclipse), gradle(json, intellij{android}) )
 Spring di + Spring aop => spring mvc (
 							xml or
