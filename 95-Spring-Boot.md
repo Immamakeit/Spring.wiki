@@ -486,7 +486,7 @@ public class ZipcodeBootApplication implements CommandLineRunner {
 
 ```
 
-Spring Web설정
+!Spring Web설정
 ===
 - 생성 시에 Web-> Spring web체크 후 생성
 
@@ -498,7 +498,7 @@ _port in use가 뜨면_
 
 ---
 
-Web환경 구성
+!Web환경 구성
 ===
 
 - 직접 jsp실행은 원칙적으로 아님. 
@@ -507,7 +507,7 @@ Web환경 구성
 
 ---
 
-web프로젝트로 생성시 pom.xml에 추가해야하는 사항.
+!web프로젝트로 생성시 pom.xml에 추가해야하는 사항.
 ===
 ```xml
 		<dependency>
