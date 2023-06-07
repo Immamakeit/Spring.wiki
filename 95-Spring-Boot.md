@@ -485,3 +485,13 @@ public class ZipcodeBootApplication implements CommandLineRunner {
 
 
 ```
+
+Spring Web설정
+===
+- 생성 시에 Web-> Spring web체크 후 생성
+
+_port in use가 뜨면_
+
+- ㅁ를 눌러서 서버종료 application.java실행해서 서버 다시 킴
+- 주소창에 직접 localhost:8080 친다.
+- .jsp는 해석을 못해서 다운로드가 되어버림.
