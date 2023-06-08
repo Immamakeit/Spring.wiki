@@ -4,6 +4,10 @@ _세팅_
 
 1. 프로젝트 생성 시 spring web, jdbc, dev tool, mariadb등을 체크하고 생성, 의존성 주입 확인
 2. apache tomcat web 설정사항 pom.xml에 주입
+
+pom.xml
+===
+
 ```xml
         <dependency>
 			<groupId>org.apache.tomcat.embed</groupId>
@@ -19,6 +23,9 @@ _세팅_
 _src -> main -> webapp -> WEB-INF -> views -> .jsp파일생성_
 
 3. application.properties에 jsp파일 위치세팅, db연결 설정
+
+application.properties
+===
 ```
 #MariaDB
 spring.datasource.driver-class-name= org.mariadb.jdbc.Driver
