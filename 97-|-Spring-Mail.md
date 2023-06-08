@@ -152,3 +152,54 @@ public class Controller {
 
 
 ```
+
+mail.jsp
+===
+```JSP
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+	mail <br> <br> <hr> <br> <br>
+	
+	<form action="mail_ok.do">
+	메일 입력 =  <input type="text" name="mail" value="jjong7632@gmail.com"><br>
+	이름 입력 =  <input type="text" name="name"><br>
+	제목 입력 =  <input type="text" name="subject"><br>
+	내용 입력 =  <input type="text" name="content"><br>
+<input type="submit" value="입력">
+	</form>
+</body>
+</html>
+```
+
+*데이터 웹에서 처리*
+===
+```java
+	@RequestMapping("/mail_ok.do")
+	public ModelAndView mail_ok(HttpServletRequest request) {
+		
+		System.out.println(" 자바 메일 샌더 -> " + mailSender);
+		
+		String toEmail = request.getParameter("mail");
+		String toName = request.getParameter("name");
+		String subject = request.getParameter("subject");
+		String content = request.getParameter("content");
+		
+		//simple
+		//this.mailSend(toEmail, toName, subject, content);
+		
+		//html포함mime
+		this.mailSend2(toEmail, toName, subject, content);
+		
+		ModelAndView mav = new ModelAndView();
+		
+		mav.setViewName("mail_ok");
+		return mav;
+	}
+```
