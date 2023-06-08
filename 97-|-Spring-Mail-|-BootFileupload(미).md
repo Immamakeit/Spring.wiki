@@ -203,3 +203,93 @@ mail.jsp
 		return mav;
 	}
 ```
+
+---
+
+BootUpload
+===
+
+
+UploadController
+===
+```java
+package com.example.controller;
+
+import java.io.File;
+import java.io.IOException;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.servlet.ModelAndView;
+
+@RestController
+public class UploadController {
+
+	
+	@RequestMapping("/")
+	public ModelAndView root(HttpServletRequest request) {
+		
+		ModelAndView mav = new ModelAndView();
+		
+		mav.setViewName("index");
+		return mav;
+	}
+	
+	@RequestMapping("/form.do")
+	public ModelAndView form(HttpServletRequest request) {
+		
+		ModelAndView mav = new ModelAndView();
+		
+		mav.setViewName("form");
+		return mav;
+	}
+	
+	@RequestMapping("/form_ok.do")
+	public ModelAndView form_ok(MultipartFile upload) {
+
+		try {
+			System.out.println( " 업로드 파일 이름-> " + upload.getOriginalFilename());
+			System.out.println( " 업로드 사이즈 -> " + upload.getSize());
+			
+			upload.transferTo(new File(upload.getOriginalFilename() ));
+			
+		} catch (IllegalStateException e) {
+			// TODO Auto-generated catch block
+			System.out.println(" 에러 -> " + e.getMessage());
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			System.out.println(" 에러 -> " + e.getMessage());
+		}
+		
+		ModelAndView mav = new ModelAndView();
+		mav.setViewName("form_ok");
+		return mav;
+	}
+}
+
+```
+
+form.jsp
+===
+```jsp
+<%@ page language="java" contentType="text/html; charset=UTF-8"
+    pageEncoding="UTF-8"%>
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Insert title here</title>
+</head>
+<body>
+
+<form action="form_ok.do" method="post" enctype="multipart/form-data">
+ 파일 - <input type="file" name="upload">
+ <input type="submit" value="업로드">
+</form>
+
+</body>
+</html>
+```
