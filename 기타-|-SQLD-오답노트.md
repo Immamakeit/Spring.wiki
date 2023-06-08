@@ -435,4 +435,125 @@ Oracle 데이터베이스의 계층형 질의에 대한 설명
  3. 루트노드의 level값은 1이다.
  4. 순방향 전개란 부모노드로부터 자식 노드로 전개하는 것이고 역방향 전개는 자식 노드에서 부모노드로 전개하는 방식이다.
 ```
+
+반정규화의 이유로 올바르지 _않은_것
+===
+```
+ 반정규화를 수행하면, 데이터 무결성 보장이 어려움, 중복데이터를 허용하기 때문에
+
+```
+
+erd를 사용해서 여러 네트워크로 분리되어 있는 분산 데이터베이스를 구축하고 운영할때 올바르지 _않은_ 것
+===
+```
+ 고객, 주문, 제품, 배송지 정보 데이터에 대한 데이터 무결성 확보가 어려움
+```
+
+분산 데이터베이스에 대한 설명으로 옳지 _않은_ 것?
+===
+```
+분산데이터베이스는 지역 dbms와 물리적 데이터베이스 간에 사상이 보장되지 못한다.
+ 
+ -> 지역사항 투명성으로 보장됨에 따라 각 지역 시스템 이름과 무관한 이름이 사용가능하다.
+```
+
+ANSI JOIN에서 가장 올바르지 _않은_ 갓
+===
+```
+ SELECT EMP.DEPTNO, EMPNO.ENAME, DNAME FROM EMP NATURAL JOIN DEPT;
+
+ -> 식별자를 사용할 수 없음 Natural join이 사용된 열에는
+
+```
+트랜잭션 특징
+===
+```
+ 
+ 원자성
+    all or nothing. 트랙잰션 처리가 완전히 끝나지 않았을 경우 = 전혀 이루어지지 않는 경우
+ 
+ 일관성
+    실행 결과로 데이터베이스가 모순되지 않아야 한다.
+
+ 고립성
+    트랜잭션 실행 중에 생성하는 결과는 접근불가능
+    부분적인 실행결과를 다른 트랜잭션이 볼 수 없다.
+    
+ 연속성
+    실행이 성공적으로 완료 시,  그 결과는 영구보장 되어야 함.
+ 
+```
+
+sql문 틀린 이유(rownum)
+===
+```
+ select ename, sal from(select ename, sal from emp order by sal desc) 
+ where rownum = 2;
+
+ 틀린 이유 ->
+
+ 2개의 행을 검색하고 싶으면  rownum<=2 와 같은 값으로 지정해야함
+```
+
+window function올바르지 않은 sql문
+===
+```
+ sum(급여) over(partition by job order by empno range between unbounded preceding and unbounded preceding) sal 
+
+ -> 
+
+ end point에 preceding 이 사용됨.
+```
+
+인덱스에 대한 설명으로 올바르지 _않은_ 것.
+===
+```
+ 인덱스는 Equal조건에서만 사용할 수 있다.
+
+ ->
+
+ Between, > 등으로 범위 검색에도 사용할 수 있다.
+```
+
+PL/SQL에 대한 설명이 _아닌_ 것
+===
+```
+
+ PL/SQL문의 기본구조로 DELCLARE, BEGIN ~ END, 
+ EXCEPTION이 반드시 사용되어야 한다.
+
+ ->
+
+ EXCEPTION은 필수는 아님.
+
+```
+
+데이터베이스 무결성 확보를 위한 방안으로 올바르지 _않은_ 것
+===
+```
+ lock
+ 
 ---
+
+ 제약조건, 애플리케이션 로직검사, 트리거(동시성 제어 문제, 현업에선 사용 x) = O
+```
+
+여러 개의 행을 리턴받을 시에 
+===
+```
+ any, all, exist 를 이용한 서브쿼리를 작성해야 함.
+```
+
+고유키(Unique key)
+===
+```
+ null값은 허용, 중복은 x
+```
+
+테이블에 null값 존재 시
+===
+```
+ select * from mytestA whre name not in (select name from mytestB);
+
+ -> 테이블에 null값이 있으므로 not in을 사용 시 모든 조건이 false가 되어서 0건이 조회됨
+```
