@@ -50,6 +50,8 @@ Begged Source -> OriginofBoard -> 새 폴더 (4)_
 
 **css,images폴더들 경로 맞추기**
 
+_'./' 쓸거면 webapp에 폴더들 붙혀넣기_
+
 **index1.jsp**
 ```jsp
 <%@ page language="java" contentType="text/html; charset=UTF-8"
