@@ -2,7 +2,7 @@ Spring Boot/JDBC template/게시판
 ===
 _세팅_
 
-1. 프로젝트 생성 시 spring web, jdbc, dev tool, mariadb등을 체크하고 생성, 의존성 주입 확인
+1. 프로젝트 생성 시 spring web, jdbc, dev tool, mariadb등을 체크하고 생성, 의존성 주입 확인 (패키지,아티팩트명은 소문자로 변환)
 2. apache tomcat web 설정사항 pom.xml에 주입
 
 pom.xml
