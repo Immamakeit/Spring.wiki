@@ -442,4 +442,199 @@ public class BoardDAO {
 }
 
 ```
+---
 
+MyBatis Board
+===
+_설정_
+1. config, model package 생성 
+2. src/main/resources 에 mappers폴더 생성 board.xml을 그안에 생성
+
+---
+
+application.properties
+===
+```
+# MariaDB
+spring.datasource.driver-class-name=org.mariadb.jdbc.Driver
+spring.datasource.url=jdbc:mariadb://localhost:3306/board
+spring.datasource.username=board
+spring.datasource.password=123456
+
+# View Pages
+spring.mvc.view.prefix=/WEB-INF/views/
+spring.mvc.view.suffix=.jsp
+
+```
+
+board.xml
+===
+```
+<?xml version="1.0" encoding="utf-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.example.bootmybatisboard">
+	<select id="list" resultType="com.example.model.BoardTO">
+		select seq, subject, writer, date_format(wdate, '%Y-%m-%d') wdate, hit, datediff(now(), wdate) wgap
+		from board1
+		order by seq desc
+	</select>
+	
+	<select id="view" parameterType="com.example.model.BoardTO" resultType="com.example.model.BoardTO">
+		select seq, subject, writer, mail, wip, wdate, hit, content
+		from board1
+		where seq=#{seq}
+	</select>
+	
+	<update id="view_hit" parameterType="com.example.model.BoardTO">
+		update board1
+		set hit=hit+1
+		where seq=#{seq}
+	</update>
+	    
+	<insert id="write_ok" parameterType="com.example.model.BoardTO">
+		insert into board1
+		values ( 0, #{subject}, #{writer}, #{mail}, #{password}, #{content}, 0, #{wip}, now() )
+	</insert>
+        
+	<select id="modify" parameterType="com.example.model.BoardTO" resultType="com.example.model.BoardTO">
+		select seq, subject, writer, mail, content
+		from board1
+		where seq=#{seq}
+	</select>
+    
+	<update id="modify_ok" parameterType="com.example.model.BoardTO">
+		update board1
+		set subject=#{subject}, mail=#{mail}, content=#{content}
+		where password=#{password} and seq=#{seq}
+	</update >
+    
+	<select id="delete" parameterType="com.example.model.BoardTO" resultType="com.example.model.BoardTO">
+		select seq, subject, writer
+		from board1
+		where seq=#{seq}
+	</select>
+    
+	<delete id="delete_ok" parameterType="com.example.model.BoardTO">
+		delete from board1
+		where password=#{password} and seq=#{seq}
+</delete>
+</mapper>
+```
+
+DAO
+===
+```
+package com.example.model;
+
+import java.util.ArrayList;
+
+import org.apache.ibatis.session.SqlSession;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+
+@Repository
+public class BoardDAO {
+
+	@Autowired
+	private SqlSession sqlSession;
+	
+	public ArrayList<BoardTO> boardList() {
+		ArrayList<BoardTO> lists = (ArrayList)sqlSession.selectList( "list" );
+	
+		return lists;
+	}
+	
+	public int boardWriteOk(BoardTO to) {
+		int flag = 1;
+		
+		int result = sqlSession.insert( "write_ok", to );
+		
+		if( result == 1 ) {
+			flag = 0;
+		}
+       
+		return flag;
+	}
+}
+
+```
+
+Controller
+===
+```
+package com.example.controller;
+
+import java.util.ArrayList;
+
+import javax.servlet.http.HttpServletRequest;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Repository;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.servlet.ModelAndView;
+
+import com.example.model.BoardDAO;
+import com.example.model.BoardTO;
+
+@RestController
+public class BoardController {
+
+	@Autowired
+	private BoardDAO dao;
+	
+	@RequestMapping( "/" )
+	public ModelAndView root(HttpServletRequest request) {
+		ModelAndView modelAndView = new ModelAndView();
+		modelAndView.setViewName( "board_index1" );
+		
+		return modelAndView;
+	}
+	
+	@RequestMapping( "/list.do" )
+	public ModelAndView list(HttpServletRequest request) {
+		
+		ArrayList<BoardTO> lists = dao.boardList();
+		
+		ModelAndView modelAndView = new ModelAndView();
+		modelAndView.setViewName( "board_list1" );
+		modelAndView.addObject( "lists", lists );
+		
+		return modelAndView;
+	}
+	
+	@RequestMapping( "/write.do" )
+	public ModelAndView write(HttpServletRequest request) {
+		ModelAndView modelAndView = new ModelAndView();
+		modelAndView.setViewName( "board_write1" );
+		return modelAndView;
+	}
+	
+	@RequestMapping( "/write_ok.do" )
+	public ModelAndView write_ok(HttpServletRequest request) {
+		
+		BoardTO to = new BoardTO();
+		to.setSubject( request.getParameter( "subject" ) );
+		to.setWriter( request.getParameter( "writer" ) );
+		
+		String mail = "";
+		if( !request.getParameter( "mail1" ).equals("") && !request.getParameter( "mail2" ).equals("") ) {
+			mail = request.getParameter( "mail1" ) + "@" + request.getParameter( "mail2" );	
+		}
+		to.setMail( mail );
+		to.setPassword( request.getParameter( "password" ) );
+		to.setContent( request.getParameter( "content" ) );
+		to.setWip( request.getRemoteAddr() );
+		
+		int flag = dao.boardWriteOk( to );
+		
+		ModelAndView modelAndView = new ModelAndView();
+		modelAndView.setViewName( "board_write1_ok" );
+		modelAndView.addObject( "flag", flag );
+		
+		return modelAndView;
+	}
+}
+
+```
+---
